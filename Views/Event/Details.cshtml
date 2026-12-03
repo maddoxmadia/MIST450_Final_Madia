@@ -1,0 +1,156 @@
+@model EventDetailsViewModel
+@{
+    ViewData["Title"] = Model.EventInfo.Name;
+    var ev = Model.EventInfo;
+}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h3 mb-1">@ev.Name</h1>
+        <div class="text-muted">
+            @(ev.ResolvedPlace ?? ev.Location) &middot;
+            @ev.EventDate.ToString("dddd, MMM d, yyyy") &middot;
+            <span class="badge bg-secondary">@ev.EventType</span> &middot;
+            @ev.GuestCount guests &middot;
+            @(ev.HasIndoorBackup ? "Indoor backup available" : "No indoor backup")
+        </div>
+        @if (!string.IsNullOrWhiteSpace(ev.Notes))
+        {
+            <div class="mt-1">@ev.Notes</div>
+        }
+    </div>
+    <div>
+        <a class="btn btn-outline-secondary" asp-controller="Event" asp-action="Edit" asp-route-id="@ev.EventId">Edit</a>
+        <a class="btn btn-outline-danger" asp-controller="Event" asp-action="Delete" asp-route-id="@ev.EventId">Delete</a>
+        <a class="btn btn-outline-primary" asp-controller="Event" asp-action="Index">Back</a>
+    </div>
+</div>
+
+@if (!Model.Forecast.Ok)
+{
+    <div class="alert alert-warning">@Model.Forecast.Error</div>
+}
+else if (Model.Days.Count == 0)
+{
+    <div class="alert alert-warning">NOAA returned no forecast periods for this location.</div>
+}
+else
+{
+    if (Model.WindowNote != null)
+    {
+        <div class="alert alert-info">@Model.WindowNote</div>
+    }
+
+    if (Model.EventDay != null)
+    {
+        <div class="card p-3 mb-4 border-start border-4 @("border-" + Model.DecisionClass)">
+            <div class="fw-bold">Event day verdict</div>
+            <div>
+                <span class="badge score-badge @DayAdvice.BadgeFor(Model.EventDay.Score)">@Model.EventDay.Score</span>
+                @Model.EventDay.Rating weather: @Model.EventDay.Day.High&deg;F,
+                @Model.EventDay.Day.PrecipChance% chance of rain, wind up to @Model.EventDay.Day.WindMph mph
+            </div>
+            <div class="mt-1">@Model.Decision</div>
+            @if (Model.BetterDays.Any())
+            {
+                <div class="mt-2 small">
+                    <strong>If your date is flexible:</strong>
+                    @foreach (var b in Model.BetterDays)
+                    {
+                        <span class="badge bg-light text-dark border me-1">@b.Day.Date.ToString("ddd, MMM d") (@b.Score)</span>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    <h2 class="h5">7-day NOAA forecast and weather score for a @ev.EventType.ToLower()</h2>
+    <p class="text-muted small mb-2">
+        Scores run 0 to 100 based on temperature, rain chance, wind, and storms.
+        Forecast for @Model.Forecast.Location from the National Weather Service.
+    </p>
+    <div class="card mb-4 table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>High / Low</th>
+                    <th>Rain</th>
+                    <th>Wind</th>
+                    <th>Conditions</th>
+                    <th>Score</th>
+                    <th>Concerns</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.Days)
+                {
+                    <tr class="@(d.Day.IsEventDay ? "table-info" : "")">
+                        <td>
+                            @d.Day.Date.ToString("ddd, MMM d")
+                            @if (d.Day.IsEventDay)
+                            {
+                                <span class="badge bg-primary">Event day</span>
+                            }
+                        </td>
+                        <td>@d.Day.High&deg; / @(d.Day.Low.HasValue ? d.Day.Low.Value + "°" : "-")</td>
+                        <td>@d.Day.PrecipChance%</td>
+                        <td>@d.Day.WindMph mph</td>
+                        <td>@d.Day.Summary</td>
+                        <td>
+                            <span class="badge score-badge @DayAdvice.BadgeFor(d.Score)">@d.Score</span>
+                            <span class="small text-muted">@d.Rating</span>
+                        </td>
+                        <td>
+                            @foreach (var c in d.Concerns)
+                            {
+                                <div class="concern">@c</div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <h2 class="h5">Weather add-on packages to offer</h2>
+            @if (Model.AddOns.Count == 0)
+            {
+                <div class="text-muted">No weather add-ons needed for this forecast.</div>
+            }
+            else
+            {
+                <div class="list-group">
+                    @foreach (var a in Model.AddOns)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-bold">@a.Title</div>
+                                <div class="small text-muted">@a.Reason</div>
+                            </div>
+                            <div class="text-nowrap">@a.Price.Value.ToString("C0")</div>
+                        </div>
+                    }
+                    <div class="list-group-item d-flex justify-content-between bg-light">
+                        <strong>Estimated add-on revenue (sample prices)</strong>
+                        <strong>@Model.AddOnTotal.ToString("C0")</strong>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-lg-5">
+            <h2 class="h5">Services to book</h2>
+            <div class="list-group">
+                @foreach (var s in Model.Services)
+                {
+                    <a class="list-group-item list-group-item-action" href="@s.Url" target="_blank" rel="noopener">
+                        <div class="fw-bold">@s.Title</div>
+                        <div class="small text-muted">@s.Reason</div>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+}

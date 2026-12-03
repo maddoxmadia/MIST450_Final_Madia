@@ -1,0 +1,66 @@
+@model IEnumerable<Event>
+@{
+    ViewData["Title"] = "Events";
+    string search = ViewBag.Search as string;
+    string eventType = ViewBag.EventType as string;
+}
+
+<h1>Events</h1>
+
+<p>
+    <a asp-controller="Event" asp-action="Create">Create New Event</a>
+</p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="search" value="@search" class="form-control" placeholder="Search by name, location, or notes" />
+    </div>
+    <div class="col-md-3">
+        <select name="eventType" class="form-select" asp-items="@(new SelectList(EventTypes.All, eventType))">
+            <option value="">All event types</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a class="btn btn-outline-secondary" asp-controller="Event" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p>No events found. Try a different search or create a new event.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Event Type</th>
+                <th>Date</th>
+                <th>Guests</th>
+                <th>Indoor Backup</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ev in Model)
+            {
+                <tr>
+                    <td>@ev.Name</td>
+                    <td>@ev.Location</td>
+                    <td>@ev.EventType</td>
+                    <td>@ev.EventDate.ToShortDateString()</td>
+                    <td>@ev.GuestCount</td>
+                    <td>@(ev.HasIndoorBackup ? "Yes" : "No")</td>
+                    <td>
+                        <a asp-controller="Event" asp-action="Details" asp-route-id="@ev.EventId">View Details</a> |
+                        <a asp-controller="Event" asp-action="Edit" asp-route-id="@ev.EventId">Edit</a> |
+                        <a asp-controller="Event" asp-action="Delete" asp-route-id="@ev.EventId">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

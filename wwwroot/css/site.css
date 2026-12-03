@@ -1,0 +1,4 @@
+body { background: #f6f8fa; }
+.card { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.score-badge { min-width: 3rem; display: inline-block; }
+.concern { color: #b02a37; font-size: 0.85rem; }

@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4">EventCast</h1>
+    <p>Plan outdoor events with live NOAA weather forecasts.</p>
+    <p class="text-muted">
+        Save an event, see its 7-day forecast, get a go-outdoors or backup-plan verdict,
+        and find weather add-ons like tents, fans, and heaters.
+    </p>
+    <a class="btn btn-primary" asp-controller="Event" asp-action="Index">View Events</a>
+    <a class="btn btn-success" asp-controller="Event" asp-action="Create">Add an Event</a>
+</div>

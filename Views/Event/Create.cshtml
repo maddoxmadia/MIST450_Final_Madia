@@ -1,0 +1,14 @@
+@model Event
+@{
+    ViewData["Title"] = "Create Event";
+}
+
+<h1>Create Event</h1>
+
+<div style="max-width: 640px;">
+    <form asp-controller="Event" asp-action="Create" method="post">
+        <partial name="_EventForm" model="Model" />
+        <button type="submit" class="btn btn-success">Create</button>
+        <a asp-controller="Event" asp-action="Index">Back to List</a>
+    </form>
+</div>
