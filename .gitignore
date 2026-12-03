@@ -6,3 +6,4 @@ obj/
 *.db-wal
 *.user
 ~$*
+.DS_Store
